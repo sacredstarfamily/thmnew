@@ -3,7 +3,7 @@ import { cookies } from 'next/headers'
 import { AuthService } from '@/lib/auth'
 import Link from 'next/link'
 import { MobileNav } from '@/components/MobileNav'
-import Image from 'next/image'
+import { BrandMark } from '@/components/BrandMark'
 import { WalletProvider } from '@/context/WalletProvider'
 import { WalletButton } from '@/components/WalletButton'
 
@@ -44,9 +44,7 @@ export default async function ProtectedLayout({
             <div className="flex justify-between items-center h-16">
               {/* Logo/Brand */}
               <div className="flex items-center">
-                <Link href="/dashboard" className="text-xl font-bold text-gray-900">
-                 <Image src="/wordlogo.png" alt="themiracle Logo" width={302} height={62} />
-                </Link>
+                <BrandMark compact href="/dashboard" />
               </div>
 
               {/* Navigation Links */}

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 760" role="img" aria-labelledby="title desc">
+  <title id="title">Portrait of Mira Vale</title>
+  <desc id="desc">Elegant illustrated portrait of a holistic health guide</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dce5d3"/>
+      <stop offset="1" stop-color="#9daa8f"/>
+    </linearGradient>
+    <linearGradient id="dress" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf7ea"/>
+      <stop offset="1" stop-color="#d8c69c"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4b3828"/>
+      <stop offset="1" stop-color="#211914"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="760" fill="url(#background)"/>
+  <circle cx="520" cy="145" r="112" fill="#f7f2e8" opacity=".42"/>
+  <path d="M55 760C79 591 168 488 320 488c152 0 241 103 265 272H55z" fill="url(#dress)"/>
+  <path d="M224 525c27 46 165 46 192 0l24 235H200l24-235z" fill="#f4eedf"/>
+  <ellipse cx="320" cy="328" rx="150" ry="174" fill="#bd8061"/>
+  <path d="M174 329c-16-153 54-238 146-238 111 0 176 91 146 261-24-58-55-108-91-151-52 46-116 78-201 128z" fill="url(#hair)"/>
+  <path d="M190 260c-32 23-45 75-32 122 10 36 31 56 55 64-11-70-10-137-23-186zM450 260c32 23 45 75 32 122-10 36-31 56-55 64 11-70 10-137 23-186z" fill="#302218"/>
+  <path d="M230 306c24-18 55-19 78-4M332 302c23-15 54-14 77 4" fill="none" stroke="#4f3427" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="270" cy="330" rx="9" ry="11" fill="#3a2a20"/>
+  <ellipse cx="371" cy="330" rx="9" ry="11" fill="#3a2a20"/>
+  <path d="M320 330c-4 25-6 47 8 54" fill="none" stroke="#925f49" stroke-width="6" stroke-linecap="round"/>
+  <path d="M282 421c28 22 54 22 82-1" fill="none" stroke="#7d493d" stroke-width="7" stroke-linecap="round"/>
+  <path d="M268 441c35 25 69 25 104 0-20 43-84 43-104 0z" fill="#a86658" opacity=".55"/>
+  <path d="M268 500c18 31 86 31 104 0l28 45-80 61-80-61 28-45z" fill="#bd8061"/>
+  <path d="M320 606l-45-66 45 24 45-24-45 66z" fill="#c99a45"/>
+  <path d="M320 606v154" stroke="#c99a45" stroke-width="3"/>
+  <circle cx="320" cy="643" r="6" fill="#c99a45"/>
+  <path d="M89 655c40-23 78-15 106 13M551 652c-40-23-78-15-106 13" fill="none" stroke="#18372c" stroke-width="4" stroke-linecap="round" opacity=".45"/>
+</svg>

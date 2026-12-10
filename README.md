@@ -1,4 +1,4 @@
-# TheMiracle App (Next.js + Prisma + PayPal)
+# Natural Path Holistic Healthcare (Next.js + Prisma + PayPal)
 
 ## Overview
 

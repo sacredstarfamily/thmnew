@@ -1,23 +1,43 @@
-import { PayPalInterface, PayPalProduct } from '@/app/actions/paypalActions'
+import { prisma } from '@/lib/prisma'
 import { ShopProducts } from '@/components/ShopProducts'
 import { CartSummary } from '@/components/cart/CartSummary'
 
-type PayPalCatalogProduct = PayPalProduct & {
-  create_time?: string | number | Date
+type ShopCatalogProduct = {
+  id: string
+  name: string
   description?: string
   type?: string
   category?: 'DIGITAL_GOODS' | 'PHYSICAL_GOODS'
+  image_url?: string
+  create_time?: string | number | Date
   price?: number
 }
 
-type PayPalCatalog = { products: PayPalCatalogProduct[]; total_items: number }
-
-async function getCatalog(): Promise<PayPalCatalog | null> {
-  const paypal = new PayPalInterface()
+async function getCatalog(): Promise<ShopCatalogProduct[] | null> {
   try {
-    return await paypal.getItems() as PayPalCatalog
+    const products = await prisma.product.findMany({
+      where: {
+        quantity: {
+          gt: 0,
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    })
+
+    return products.map((product) => ({
+      id: product.id,
+      name: product.name,
+      description: product.description ?? undefined,
+      type: 'Item',
+      category: 'DIGITAL_GOODS',
+      image_url: product.imageUrl ?? undefined,
+      create_time: product.createdAt,
+      price: product.price.toNumber(),
+    }))
   } catch (error) {
-    console.error('Failed to load PayPal catalog for shop:', error)
+    console.error('Failed to load products for shop:', error)
     return null
   }
 }
@@ -38,16 +58,17 @@ interface ShopPageProps {
 export default async function ShopPage({ searchParams }: ShopPageProps) {
   const params = await searchParams
   const showSuccess = params.order === 'success'
-  const catalog = await getCatalog()
+  const products = await getCatalog()
 
-  if (!catalog) {
+  if (!products) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-[#f7f2e8]">
         <div className="max-w-6xl mx-auto px-4 py-12">
           <div className="mb-10 text-center">
-            <h1 className="text-4xl font-bold text-gray-900">Shop</h1>
-            <p className="mt-2 text-lg text-gray-600">
-              Browse available products powered by PayPal.
+            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#a18857]">Natural Path collection</p>
+            <h1 className="mt-3 font-serif text-5xl text-[#18372c]">The Shop</h1>
+            <p className="mt-3 text-lg text-[#5d7168]">
+              Everyday essentials, chosen with intention.
             </p>
           </div>
 
@@ -61,18 +82,16 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     )
   }
 
-  const availableItems = (catalog.products ?? []).filter((item: PayPalCatalogProduct) => {
-    const name = item.name ?? "";
-    return !name.trim().toLowerCase().endsWith(" | no inventory");
-  })
+  const availableItems = products
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-[#f7f2e8]">
       <div className="max-w-6xl mx-auto px-4 py-12">
         <div className="mb-10 text-center">
-          <h1 className="text-4xl font-bold text-gray-900">Shop</h1>
-          <p className="mt-2 text-lg text-gray-600">
-            Browse available products powered by PayPal.
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#a18857]">Natural Path collection</p>
+          <h1 className="mt-3 font-serif text-5xl text-[#18372c]">The Shop</h1>
+          <p className="mt-3 text-lg text-[#5d7168]">
+            Everyday essentials, chosen with intention.
           </p>
         </div>
 

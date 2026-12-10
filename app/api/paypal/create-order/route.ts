@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
         },
       ],
       application_context: {
-        brand_name: 'The Miracle',
+        brand_name: 'Natural Path Holistic Healthcare',
         user_action: 'PAY_NOW',
         return_url: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/shop`,
         cancel_url: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/shop`,

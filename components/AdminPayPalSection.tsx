@@ -32,6 +32,7 @@ function formatDate(value: unknown): string {
 interface ExtendedPayPalProduct extends PayPalProduct {
   price?: number;
   quantity?: number;
+  imageUrl?: string;
 }
 
 export function AdminPayPalSection({
@@ -40,7 +41,7 @@ export function AdminPayPalSection({
 }: AdminPayPalSectionProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [products, setProducts] = useState<ExtendedPayPalProduct[]>((paypalCatalog?.products as ExtendedPayPalProduct[]) ?? []);
-  const [editing, setEditing] = useState<PayPalProduct | null>(null);
+  const [editing, setEditing] = useState<ExtendedPayPalProduct | null>(null);
   const [open, setOpen] = useState(false);
   const [updateError, setUpdateError] = useState<string | null>(null);
 
@@ -55,6 +56,7 @@ export function AdminPayPalSection({
             ...paypalProd,
             price: dbProd?.price,
             quantity: dbProd?.quantity,
+            imageUrl: dbProd?.imageUrl,
           } as ExtendedPayPalProduct;
         });
         setProducts(merged);
@@ -65,18 +67,20 @@ export function AdminPayPalSection({
     }
   }, [paypalCatalog]);
 
-  const handleSave = async (update: { id: string; name: string; price: number; quantity?: number }) => {
+  const handleSave = async (update: { id: string; name: string; price: number; quantity?: number; imageUrl?: string }) => {
     setUpdateError(null);
     const result = await updatePayPalProduct(update);
 
     if (!result.success) {
       setUpdateError(result.error || "Failed to update PayPal product");
-      return;
+      return false;
     }
 
     setProducts((prev) =>
-      prev.map((p) => (p.id === update.id ? { ...p, name: update.name, price: update.price, quantity: update.quantity ?? p.quantity } : p))
+      prev.map((p) => (p.id === update.id ? { ...p, name: update.name, price: update.price, quantity: update.quantity ?? p.quantity, imageUrl: update.imageUrl ?? p.imageUrl } : p))
     );
+
+    return true;
   };
 
   return (

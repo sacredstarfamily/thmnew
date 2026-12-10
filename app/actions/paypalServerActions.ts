@@ -64,6 +64,7 @@ export async function updatePayPalProduct(update: {
     name: string;
     price: number;
     quantity?: number;
+    imageUrl?: string;
 }) {
     try {
         console.log(`🔄 Updating PayPal product: ${update.name}`);
@@ -81,13 +82,14 @@ export async function updatePayPalProduct(update: {
                 name: update.name,
                 price: update.price,
                 quantity: update.quantity ?? 0,
+                imageUrl: update.imageUrl,
             },
             create: {
                 name: update.name,
                 price: update.price,
                 quantity: update.quantity ?? 0,
                 paypalProductId: update.id,
-                imageUrl: '/images.jpeg',
+                imageUrl: update.imageUrl ?? '/images.jpeg',
             }
         });
 

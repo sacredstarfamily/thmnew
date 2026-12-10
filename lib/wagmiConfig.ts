@@ -17,8 +17,8 @@ export const wagmiAdapter = new WagmiAdapter({
 export const solanaAdapter = new SolanaAdapter()
 
 const metadata = {
-  name: 'themiracle.love',
-  description: 'themiracle.love dApp',
+  name: 'Natural Path Holistic Healthcare',
+  description: 'Natural wellness products and holistic healthcare',
   url: typeof window !== 'undefined' ? window.location.origin : 'https://themiracle.love',
   icons: ['https://www.w3.org/favicon.ico']
 }

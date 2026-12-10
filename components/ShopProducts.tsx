@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { useCartStore, PayPalProduct } from './cart/useCartStore'
 
 type ShopProduct = PayPalProduct & {
@@ -23,14 +24,25 @@ const formatDate = (value: unknown) => {
 
 export function ShopProducts({ products }: ShopProductsProps) {
   const addToCart = useCartStore((state) => state.addToCart)
+  const fallbackImageSrc = '/themiracle.png'
 
   return (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {products.map((product) => (
         <div
           key={product.id}
-          className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm transition hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900"
+          className="rounded-[1.5rem] border border-[#18372c]/10 bg-[#fffdf8] p-5 shadow-[0_18px_50px_-38px_rgba(24,55,44,0.5)] transition hover:-translate-y-1 hover:shadow-[0_22px_55px_-32px_rgba(24,55,44,0.45)]"
         >
+          <div className="mb-4 overflow-hidden rounded-lg border border-gray-100 bg-gray-50 dark:border-zinc-800 dark:bg-zinc-950">
+            <Image
+              src={product.image_url || fallbackImageSrc}
+              alt={product.name || 'Product image'}
+              width={640}
+              height={360}
+              className="h-48 w-full object-cover"
+            />
+          </div>
+
           <div className="flex items-start justify-between gap-3">
             <div>
               <h3 className="text-lg font-semibold text-gray-900 dark:text-zinc-100">
@@ -78,6 +90,7 @@ export function ShopProducts({ products }: ShopProductsProps) {
                   description: product.description,
                   category: product.category as 'DIGITAL_GOODS' | 'PHYSICAL_GOODS' | undefined,
                   type: product.type,
+                  image_url: product.image_url,
                   price: product.price ?? 10,
                 })
               }

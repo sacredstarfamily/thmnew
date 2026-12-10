@@ -4,17 +4,25 @@ import type { PayPalButtonsComponentProps } from "@paypal/react-paypal-js";
 import { PayPalButtons, usePayPalScriptReducer } from "@paypal/react-paypal-js";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export default function PayButton() {
+interface PayButtonProps {
+    cause?: string;
+    suggestedAmount?: number;
+}
+
+export default function PayButton({
+    cause = "Natural Path",
+    suggestedAmount,
+}: PayButtonProps) {
     const [{ isResolved, isPending, isRejected }] = usePayPalScriptReducer();
     const [isProcessing, setIsProcessing] = useState(false);
     const [buttonsKey, setButtonsKey] = useState(0);
-    const [selectedAmount, setSelectedAmount] = useState<number | null>(null); // Start with null
+    const [selectedAmount, setSelectedAmount] = useState<number | null>(suggestedAmount ?? null);
 
     // Add ref to prevent rapid button remounting
     const buttonsMountedRef = useRef(false);
     const containerRef = useRef<HTMLDivElement>(null);
 
-    const donationAmounts = [20, 50, 100, 250];
+    const donationAmounts = [25, 50, 100, 250];
 
     const handleError = useCallback(() => {
         setIsProcessing(false);
@@ -48,7 +56,7 @@ export default function PayButton() {
         return (
             <div className="flex flex-col align-middle justify-center">
                 <div className="w-full max-w-md mx-auto text-center">
-                    <h1 className="text-2xl font-bold mb-4">Support themiracle</h1>
+                    <h1 className="text-2xl font-bold mb-4">Support {cause}</h1>
                     <div className="bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-3 rounded-lg">
                         <p className="text-sm font-medium">PayPal Donations Unavailable</p>
                         <p className="text-sm mt-1">
@@ -67,7 +75,7 @@ export default function PayButton() {
                     {/* Alternative donation methods could go here */}
                     <div className="mt-4 text-xs text-gray-500">
                         <p>Alternative ways to support:</p>
-                        <p className="mt-1">Visit our community at themiracle.love</p>
+                        <p className="mt-1">Explore other ways to contribute to {cause}</p>
                     </div>
                 </div>
             </div>
@@ -98,11 +106,11 @@ export default function PayButton() {
                             currency_code: "USD",
                             value: selectedAmount.toString(),
                         },
-                        description: `Donation of $${selectedAmount} to themiracle.love`,
+                        description: `Donation of $${selectedAmount} to ${cause}`,
                     },
                 ],
                 application_context: {
-                    brand_name: "themiracle.love",
+                    brand_name: cause,
                     user_action: "PAY_NOW",
                 },
             });
@@ -112,7 +120,7 @@ export default function PayButton() {
                 const details = await actions.order?.capture();
                 alert(
                     `🎉 Thank you for your donation!\n\nDonation amount: $${selectedAmount}\nTransaction completed by: ${details?.payment_source?.paypal?.name?.given_name ?? "Generous donor"
-                    }\n\nYour support helps keep themiracle.love running!`
+                    }\n\nThank you for supporting ${cause}.`
                 );
             } catch (error) {
                 console.error("Donation capture error:", error);
@@ -135,7 +143,7 @@ export default function PayButton() {
     return (
         <div className="flex flex-col align-middle justify-center" style={{ zIndex: 10, position: "relative" }}>
             <div className="w-full max-w-md mx-auto text-center">
-                <h1 className="text-2xl font-bold mb-4">Donate to themiracle</h1>
+                <h1 className="text-2xl font-bold mb-4">Support {cause}</h1>
 
                 {/* Donation Amount Selection */}
                 <div className="mb-6">
@@ -147,8 +155,8 @@ export default function PayButton() {
                                 onClick={() => handleAmountChange(amount)}
                                 disabled={isProcessing}
                                 className={`py-2 px-4 rounded-lg border-2 font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${selectedAmount === amount
-                                    ? 'bg-blue-500 text-white border-blue-500 shadow-md transform scale-105'
-                                    : 'bg-white text-blue-500 border-blue-500 hover:bg-blue-50 hover:shadow-sm'
+                                    ? 'bg-[#18372c] text-white border-[#18372c] shadow-md transform scale-105'
+                                    : 'bg-white text-[#18372c] border-[#18372c]/30 hover:border-[#18372c] hover:bg-[#eef1e8] hover:shadow-sm'
                                     }`}
                             >
                                 <span className="font-sans">$</span>{amount}
@@ -209,7 +217,7 @@ export default function PayButton() {
                 {/* Additional Info */}
                 <div className="mt-4 text-xs text-gray-500">
                     <p>🔒 Secure donation powered by PayPal</p>
-                    <p className="mt-1">Your donation helps support themiracle.love community</p>
+                    <p className="mt-1">Your support helps our holistic wellness community</p>
                     {process.env.NODE_ENV === 'development' && (
                         <p className="mt-1 text-orange-500">
                             Development Mode: Using PayPal Sandbox
