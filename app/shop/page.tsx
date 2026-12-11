@@ -1,3 +1,5 @@
+import { cookies } from 'next/headers'
+import { checkoutCookieName, getOwnedCheckout, isPayPalOrderId } from '@/lib/paypal-checkout'
 import { prisma } from '@/lib/prisma'
 import { ShopProducts } from '@/components/ShopProducts'
 import { CartSummary } from '@/components/cart/CartSummary'
@@ -57,7 +59,12 @@ interface ShopPageProps {
 
 export default async function ShopPage({ searchParams }: ShopPageProps) {
   const params = await searchParams
-  const showSuccess = params.order === 'success'
+  const orderId = params.order
+  const order = isPayPalOrderId(orderId)
+    ? await getOwnedCheckout(orderId, (await cookies()).get(checkoutCookieName(orderId))?.value)
+        .catch(() => null)
+    : null
+  const showSuccess = !!order?.capturedAt
   const products = await getCatalog()
 
   if (!products) {

@@ -1,51 +1,21 @@
 "use server";
 
-import { PayPalInterface, PayPalOrderRequest } from "./paypalActions";
+import { cookies } from "next/headers";
+import { AuthService } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { PayPalInterface } from "./paypalActions";
 
-export async function createPayPalOrder(orderData: PayPalOrderRequest) {
-    try {
-        const paypal = new PayPalInterface();
-        const order = await paypal.createOrder(orderData);
-        return { success: true, data: order };
-    } catch (error) {
-        console.error("Server: Failed to create PayPal order:", error);
-        return {
-            success: false,
-            error: error instanceof Error ? error.message : "Unknown error occurred"
-        };
-    }
-}
-
-export async function capturePayPalOrder(orderId: string) {
-    try {
-        const paypal = new PayPalInterface();
-        const result = await paypal.captureOrder(orderId);
-        return { success: true, data: result };
-    } catch (error) {
-        console.error("Server: Failed to capture PayPal order:", error);
-        return {
-            success: false,
-            error: error instanceof Error ? error.message : "Unknown error occurred"
-        };
-    }
-}
-
-export async function getPayPalOrder(orderId: string) {
-    try {
-        const paypal = new PayPalInterface();
-        const order = await paypal.getOrder(orderId);
-        return { success: true, data: order };
-    } catch (error) {
-        console.error("Server: Failed to get PayPal order:", error);
-        return {
-            success: false,
-            error: error instanceof Error ? error.message : "Unknown error occurred"
-        };
-    }
+async function isCatalogAdmin() {
+    const token = (await cookies()).get("auth-token")?.value;
+    const session = token ? AuthService.verifyToken(token) : null;
+    return !!session?.id && AuthService.isAdmin(await AuthService.getUserById(session.id));
 }
 
 export async function deletePayPalProduct(productId: string) {
+    if (!await isCatalogAdmin()) return { success: false, error: "Forbidden", status: 403 };
+    if (!/^[a-zA-Z0-9-]{1,64}$/.test(productId)) {
+        return { success: false, error: "Invalid product ID", status: 400 };
+    }
     try {
         const paypal = new PayPalInterface();
         await paypal.deleteProduct(productId);
@@ -66,6 +36,18 @@ export async function updatePayPalProduct(update: {
     quantity?: number;
     imageUrl?: string;
 }) {
+    if (!await isCatalogAdmin()) return { success: false, error: "Forbidden", status: 403 };
+    if (!update || typeof update.id !== "string" || !/^[a-zA-Z0-9-]{1,64}$/.test(update.id)
+        || typeof update.name !== "string" || !update.name.trim() || update.name.length > 127
+        || !Number.isFinite(update.price) || update.price < 0 || update.price > 99999999.99
+        || Number(update.price.toFixed(2)) !== update.price
+        || (update.quantity !== undefined && (!Number.isInteger(update.quantity)
+            || update.quantity < 0 || update.quantity > 2147483647))
+        || (update.imageUrl !== undefined && (typeof update.imageUrl !== "string"
+            || update.imageUrl.length > 2048
+            || !/^(https:\/\/[^/]|\/(?![\/\\]))/.test(update.imageUrl)))) {
+        return { success: false, error: "Invalid product details", status: 400 };
+    }
     try {
         console.log(`🔄 Updating PayPal product: ${update.name}`);
         const paypal = new PayPalInterface();
@@ -113,6 +95,17 @@ export async function createPayPalProduct(productData: {
     category: string;
     homeUrl: string;
 }) {
+    if (!await isCatalogAdmin()) throw new Error("Forbidden");
+    if (!productData || Object.values({
+        name: productData.name,
+        description: productData.description,
+        imageUrl: productData.imageUrl,
+        type: productData.type,
+        category: productData.category,
+        homeUrl: productData.homeUrl,
+    }).some(value => typeof value !== "string" || value.length > 2048)) {
+        throw new Error("Invalid product details");
+    }
     try {
         const paypal = new PayPalInterface();
         const result = await paypal.createItem(
