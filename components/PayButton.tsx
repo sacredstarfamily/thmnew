@@ -2,7 +2,7 @@
 import { Spinner } from "@/components/icons";
 import type { PayPalButtonsComponentProps } from "@paypal/react-paypal-js";
 import { PayPalButtons, usePayPalScriptReducer } from "@paypal/react-paypal-js";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 
 interface PayButtonProps {
     cause?: string;
@@ -18,9 +18,7 @@ export default function PayButton({
     const [buttonsKey, setButtonsKey] = useState(0);
     const [selectedAmount, setSelectedAmount] = useState<number | null>(suggestedAmount ?? null);
 
-    // Add ref to prevent rapid button remounting
-    const buttonsMountedRef = useRef(false);
-    const containerRef = useRef<HTMLDivElement>(null);
+    const [hasClickedAmount, setHasClickedAmount] = useState(false);
 
     const donationAmounts = [25, 50, 100, 250];
 
@@ -29,7 +27,6 @@ export default function PayButton({
         // Delay button regeneration to prevent zoid conflicts
         setTimeout(() => {
             setButtonsKey(prev => prev + 1);
-            buttonsMountedRef.current = false;
         }, 1000);
     }, []);
 
@@ -37,19 +34,12 @@ export default function PayButton({
         if (isProcessing) return;
 
         setSelectedAmount(amount);
-        buttonsMountedRef.current = false;
+        setHasClickedAmount(true);
         // Delay button regeneration
         setTimeout(() => {
             setButtonsKey(prev => prev + 1);
         }, 100);
     }, [isProcessing]);
-
-    // Track button mounting state
-    useEffect(() => {
-        if (isResolved && !buttonsMountedRef.current && selectedAmount !== null) {
-            buttonsMountedRef.current = true;
-        }
-    }, [isResolved, buttonsKey, selectedAmount]);
 
     // Show error state if PayPal SDK failed to load
     if (isRejected) {
@@ -179,23 +169,13 @@ export default function PayButton({
                 {selectedAmount !== null && (
                     <>
                         {isResolved && !isPending ? (
-                            <div
-                                ref={containerRef}
-                                className="w-full"
-                            >
-                                {buttonsMountedRef.current ? (
-                                    <div key={`donation-buttons-${buttonsKey}-${selectedAmount}`}>
-                                        <PayPalButtons
-                                            {...buttonStyles}
-                                            forceReRender={[buttonsKey, selectedAmount]}
-                                        />
-                                    </div>
-                                ) : (
-                                    <div className="flex items-center justify-center py-6 bg-gray-50 rounded">
-                                        <Spinner size="lg" />
-                                        <span className="ml-4 text-sm">Loading PayPal buttons...</span>
-                                    </div>
-                                )}
+                            <div className="w-full">
+                                <div key={`donation-buttons-${buttonsKey}-${selectedAmount}`}>
+                                    <PayPalButtons
+                                        {...buttonStyles}
+                                        forceReRender={[buttonsKey, selectedAmount]}
+                                    />
+                                </div>
                                 {isProcessing && (
                                     <div className="mt-3 flex items-center justify-center text-blue-600">
                                         <Spinner size="md" />
@@ -203,7 +183,7 @@ export default function PayButton({
                                     </div>
                                 )}
                             </div>
-                        ) : (
+                        ) : hasClickedAmount && (
                             <div className="flex items-center justify-center py-6">
                                 <Spinner size="lg" />
                                 <span className="ml-4 text-sm">
