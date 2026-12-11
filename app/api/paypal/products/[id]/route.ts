@@ -26,11 +26,11 @@ export async function PUT(
   const { id } = await params;
   try {
     const body = await request.json();
-    const result = await updatePayPalProduct({ id, ...body });
+    const result = await updatePayPalProduct({ ...body, id });
     if (result.success) {
       return NextResponse.json(result);
     } else {
-      return NextResponse.json(result, { status: 400 });
+      return NextResponse.json(result, { status: result.status ?? 400 });
     }
   } catch (error) {
     return NextResponse.json(
@@ -50,7 +50,7 @@ export async function DELETE(
     if (result.success) {
       return NextResponse.json(result);
     } else {
-      return NextResponse.json(result, { status: 400 });
+      return NextResponse.json(result, { status: result.status ?? 400 });
     }
   } catch (error) {
     return NextResponse.json(

@@ -7,15 +7,13 @@ import { useCartStore } from './useCartStore'
 export function PayPalCheckout() {
   const { 
     cart,
-    getTotalValue,
+    getDisplayCart,
     clearCart
   } = useCartStore()
   
   const [{ isPending, isResolved }] = usePayPalScriptReducer()
   const [isProcessing, setIsProcessing] = useState(false)
   const [hasMounted, setHasMounted] = useState(false)
-
-  const totalValue = getTotalValue()
 
   // Prevent hydration mismatch
   useEffect(() => {
@@ -78,24 +76,12 @@ export function PayPalCheckout() {
           try {
             console.log('Creating PayPal order with items:', cart.length)
             
-            // Map cart items to PayPal format
-            const paypalItems = cart.map((cartItem) => ({
-              name: cartItem.name || 'Unknown Item',
-              quantity: '1', // Always 1 since each cart item is a separate instance
-              category: cartItem.category || 'DIGITAL_GOODS',
-              unit_amount: {
-                currency_code: 'USD',
-                value: (cartItem.price || 0).toFixed(2),
-              },
-            }))
+            const items = getDisplayCart().map(({ productId, quantity }) => ({ productId, quantity }))
 
             const response = await fetch('/api/paypal/create-order', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                items: paypalItems,
-                total: totalValue.toFixed(2),
-              }),
+              body: JSON.stringify({ items }),
             })
 
             if (!response.ok) {
@@ -127,17 +113,17 @@ export function PayPalCheckout() {
               throw new Error(error.error || 'Failed to capture order')
             }
 
-            const result = await response.json()
-            console.log('Order captured successfully:', result)
+            const { id } = await response.json()
+            if (id !== data.orderID) throw new Error('Payment could not be confirmed')
 
             // Clear cart and redirect
             clearCart()
             setIsProcessing(false)
-            window.location.href = '/shop?order=success'
+            window.location.href = `/shop?order=${encodeURIComponent(id)}`
           } catch (err) {
             console.error('Capture error:', err)
             setIsProcessing(false)
-            alert('Payment failed. Please try again.')
+            alert('Payment could not be confirmed. Check your PayPal activity before trying again.')
           }
         }}
         onError={(err) => {

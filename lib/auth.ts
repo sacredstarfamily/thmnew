@@ -2,7 +2,13 @@ import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import { prisma } from '@/lib/prisma'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key'
+function getJwtSecret() {
+  const secret = process.env.JWT_SECRET
+  if (!secret || secret === 'your-secret-key' || secret === 'replace-with-a-long-random-secret') {
+    throw new Error('JWT_SECRET must be configured')
+  }
+  return secret
+}
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d'
 
 export interface UserPayload {
@@ -23,12 +29,12 @@ export class AuthService {
   }
 
   static generateToken(payload: UserPayload): string {
-    return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN } as jwt.SignOptions)
+    return jwt.sign(payload, getJwtSecret(), { expiresIn: JWT_EXPIRES_IN } as jwt.SignOptions)
   }
 
   static verifyToken(token: string): UserPayload | null {
     try {
-      return jwt.verify(token, JWT_SECRET) as UserPayload
+      return jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] }) as UserPayload
     } catch {
       return null
     }

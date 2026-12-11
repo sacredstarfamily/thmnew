@@ -64,3 +64,14 @@ model Wallet {
   @@unique([userId, address])
   @@map("wallets")
 }
+
+model PayPalCheckoutOrder {
+  id             String    @id
+  ownerTokenHash String
+  total          Decimal   @db.Decimal(12, 2)
+  currency       String
+  createdAt      DateTime  @default(now())
+  capturedAt     DateTime?
+
+  @@map("paypal_checkout_orders")
+}

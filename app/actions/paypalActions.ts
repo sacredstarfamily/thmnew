@@ -232,6 +232,8 @@ export class PayPalInterface {
         const headers = {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token?.access_token}`,
+            'PayPal-Request-Id': `capture-${orderId}`,
+            'Prefer': 'return=representation',
         };
 
         try {
