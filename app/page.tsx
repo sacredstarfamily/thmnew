@@ -21,18 +21,22 @@ export default async function Home() {
 
   return (
     <div className="min-h-screen bg-[#f7f2e8] text-[#18372c]">
-      <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-7 lg:px-10">
-        <BrandMark compact />
-        <nav className="flex items-center gap-3 text-sm">
-          <Link href="/shop" className="hidden px-4 py-2 font-medium sm:inline-flex">Shop</Link>
+      <div className="relative overflow-hidden bg-[radial-gradient(circle_at_18%_8%,rgba(127,154,133,0.35),transparent_28%),radial-gradient(circle_at_86%_12%,rgba(230,200,117,0.18),transparent_24%),linear-gradient(135deg,#102f28_0%,#1d4a3d_52%,#12352d_100%)] text-[#f7f2e8]">
+        <div className="pointer-events-none absolute -right-32 -top-40 h-136 w-136 rounded-full bg-[#c99a45]/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-52 left-1/3 h-112 w-2xl rounded-full bg-[#7f9a85]/20 blur-3xl" />
+
+      <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-6 py-7 lg:px-10">
+        <BrandMark compact inverted />
+        <nav className="flex items-center gap-3 text-sm text-[#f7f2e8]">
+          <Link href="/shop" className="hidden px-4 py-2 font-medium transition hover:text-[#e6c875] sm:inline-flex">Shop</Link>
           {user ? (
-            <Link href="/dashboard" className="rounded-full border border-[#18372c]/20 px-5 py-2.5 font-medium transition hover:bg-[#18372c] hover:text-[#f7f2e8]">
+            <Link href="/dashboard" className="rounded-full border border-[#f7f2e8]/30 px-5 py-2.5 font-medium transition hover:border-[#e6c875] hover:bg-[#e6c875] hover:text-[#163b31]">
               My account
             </Link>
           ) : (
             <>
-              <Link href="/login" className="hidden px-4 py-2 font-medium sm:inline-flex">Sign in</Link>
-              <Link href="/signup" className="rounded-full bg-[#18372c] px-5 py-2.5 font-medium text-[#f7f2e8] transition hover:bg-[#274e40]">
+              <Link href="/login" className="hidden px-4 py-2 font-medium transition hover:text-[#e6c875] sm:inline-flex">Sign in</Link>
+              <Link href="/signup" className="rounded-full bg-[#e6c875] px-5 py-2.5 font-medium text-[#163b31] transition hover:bg-[#fff1a8]">
                 Join us
               </Link>
             </>
@@ -40,35 +44,37 @@ export default async function Home() {
         </nav>
       </header>
 
-      <main>
-        <section className="mx-auto grid max-w-7xl gap-10 px-6 pb-16 pt-10 lg:grid-cols-[1fr_0.82fr] lg:px-10 lg:pb-24 lg:pt-16">
+      <section className="relative z-10 mx-auto grid max-w-7xl gap-10 px-6 pb-20 pt-10 lg:grid-cols-[1fr_0.82fr] lg:px-10 lg:pb-28 lg:pt-16">
           <div className="flex flex-col justify-center">
-            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.32em] text-[#a18857]">Rooted in nature · Guided by care</p>
-            <h1 className="max-w-3xl font-serif text-5xl leading-[0.95] tracking-[-0.04em] sm:text-7xl lg:text-[5.5rem]">
+            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.32em] text-[#e6c875]">Rooted in nature · Guided by care</p>
+            <h1 className="max-w-3xl font-serif text-5xl leading-[0.95] tracking-[-0.04em] text-[#fffaf0] sm:text-7xl lg:text-[5.5rem]">
               Wellness,<br />beautifully natural.
             </h1>
-            <p className="mt-7 max-w-xl text-base leading-7 text-[#50665e] sm:text-lg">
+            <p className="mt-7 max-w-xl text-base leading-7 text-[#dce5df] sm:text-lg">
               Thoughtfully selected remedies and everyday essentials for a more balanced, vibrant way of living.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/shop" className="rounded-full bg-[#18372c] px-7 py-3.5 text-sm font-semibold text-[#f7f2e8] transition hover:bg-[#274e40]">
+              <Link href="/shop" className="rounded-full bg-[#f7f2e8] px-7 py-3.5 text-sm font-semibold text-[#163b31] transition hover:bg-[#e6c875]">
                 Explore the collection
               </Link>
-              {user && <span className="flex items-center px-2 text-sm text-[#50665e]">Welcome back, {user.name || user.email.split('@')[0]}</span>}
+              {user && <span className="flex items-center px-2 text-sm text-[#dce5df]">Welcome back, {user.name || user.email.split('@')[0]}</span>}
             </div>
           </div>
 
-          <div className="relative min-h-[420px] overflow-hidden rounded-[2rem] bg-[#dbe2d4] shadow-[0_30px_70px_-40px_rgba(24,55,44,0.55)] sm:min-h-[520px]">
+          <div className="relative min-h-105 overflow-hidden rounded-4xl border border-white/15 bg-[#dbe2d4] shadow-[0_30px_70px_-40px_rgba(0,0,0,0.75)] sm:min-h-130">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_72%_18%,rgba(247,242,232,0.95),transparent_28%),linear-gradient(145deg,#b8c7ac,#eef0df)]" />
             <div className="absolute bottom-[-8%] left-1/2 h-[82%] w-[70%] -translate-x-1/2 rounded-t-full border border-white/50 bg-[#f3eddf]/80 backdrop-blur-sm" />
             <div className="absolute bottom-16 left-1/2 w-[58%] -translate-x-1/2 rounded-full bg-[#18372c]/10 p-8">
-              <div className="aspect-[4/5] rounded-[45%_45%_35%_35%] border border-[#18372c]/10 bg-gradient-to-b from-[#fbf7ec] to-[#e3d7bd] shadow-2xl" />
+              <div className="aspect-4/5 rounded-[45%_45%_35%_35%] border border-[#18372c]/10 bg-linear-to-b from-[#fbf7ec] to-[#e3d7bd] shadow-2xl" />
             </div>
             <div className="absolute bottom-7 left-7 rounded-full border border-white/60 bg-white/70 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#18372c] backdrop-blur-md">
               Daily rituals
             </div>
           </div>
-        </section>
+      </section>
+      </div>
+
+      <main>
 
         <section className="border-y border-[#18372c]/10 bg-[#efe8d9]">
           <div className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-[#18372c]/10 px-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:px-10">
@@ -81,13 +87,13 @@ export default async function Home() {
         <section className="bg-[#f7f2e8] px-6 py-16 sm:py-24 lg:px-10">
           <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
             <div className="mx-auto w-full max-w-md">
-              <div className="relative overflow-hidden rounded-[2rem] bg-[#dbe2d4] p-3 shadow-[0_30px_70px_-42px_rgba(24,55,44,0.7)]">
+              <div className="relative overflow-hidden rounded-4xl bg-[#dbe2d4] p-3 shadow-[0_30px_70px_-42px_rgba(24,55,44,0.7)]">
                 <Image
                   src="/mira-vale-instagram.png"
                   alt="Mira Vale"
                   width={156}
                   height={156}
-                  className="aspect-[4/5] w-full rounded-[1.55rem] object-cover"
+                  className="aspect-4/5 w-full rounded-[1.55rem] object-cover"
                 />
               </div>
             </div>
@@ -122,12 +128,12 @@ export default async function Home() {
         <section className="bg-[#18372c] px-6 py-16 text-[#f7f2e8] sm:py-20 lg:px-10">
           <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[0.85fr_1.15fr]">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.32em] text-[#d8c69c]">Community care</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.32em] text-[#d8c69c]">Give Love</p>
               <h2 className="mt-4 max-w-xl font-serif text-4xl leading-tight tracking-[-0.03em] sm:text-5xl">
-                Help bring relief where it is needed most.
+                Help by sending positive blessings to where it is needed most.
               </h2>
               <p className="mt-5 max-w-lg text-base leading-7 text-[#dce5df]">
-                Support humanitarian aid with a suggested gift of <strong className="text-white">$50</strong>.
+                Support us with a suggested gift of <strong className="text-white">$50</strong>.
                 Every contribution helps provide essential food, clean water, shelter, and care.
               </p>
             </div>
