@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import { checkoutCookieName, getOwnedCheckout, isPayPalOrderId } from '@/lib/paypal-checkout'
@@ -78,6 +79,9 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     : null
   const showSuccess = !!order?.capturedAt
   const products = await getCatalog()
+  const membership = products?.find(product =>
+    /lifetime membership/i.test(product.description ?? '') && /membership/i.test(product.name)
+  )
 
   return (
     <div className="min-h-screen bg-[#f7f2e8]">
@@ -87,9 +91,9 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       <main className="mx-auto max-w-6xl px-4 pb-12">
         <div className="mb-10 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#a18857]">Natural Path collection</p>
-          <h1 className="mt-3 font-serif text-5xl text-[#18372c]">The Shop</h1>
+          <h1 className="mt-3 font-serif text-5xl text-[#18372c]">Natural Path Wellness Shop</h1>
           <p className="mt-3 text-lg text-[#5d7168]">
-            Everyday essentials, chosen with intention.
+            {membership ? 'Lifetime membership to themiracle.love' : 'Explore the Natural Path collection.'}
           </p>
         </div>
 
@@ -116,6 +120,16 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
               <CartSummary />
             </div>
           </div>
+        )}
+        {membership && (
+          <section className="mx-auto mt-10 max-w-3xl space-y-4 border-t border-[#18372c]/20 pt-8 text-[#18372c]">
+            <h2 className="font-serif text-3xl">About lifetime membership</h2>
+            <p>Natural Path is the holistic wellness collection at themiracle.love. Explore Mira Vale’s approach to botanical traditions, daily rituals and practical self-care on the <Link href="/" className="underline">Natural Path homepage</Link>.</p>
+            <h3 className="font-semibold">How do I purchase a membership?</h3>
+            <p>Select “Add to cart” on the membership card. Review the quantity and total in your cart, then use PayPal to complete your purchase. You can change the quantity or remove the membership before paying.</p>
+            <h3 className="font-semibold">Is this a recurring payment?</h3>
+            <p>The shop takes a single payment for lifetime membership. Checkout does not start a monthly subscription.</p>
+          </section>
         )}
       </main>
     </div>

@@ -44,7 +44,7 @@ export function CartSummary() {
       </div>
 
       {(!hasMounted || itemCount === 0) && (
-        <p className="text-sm text-gray-600 dark:text-zinc-400">Your cart is empty.</p>
+        <p className="text-sm text-gray-600 dark:text-zinc-400">Add an item to review your total and check out with PayPal.</p>
       )}
 
       {hasMounted && itemCount > 0 && (
