@@ -20,7 +20,7 @@ export default async function Home() {
   const user = await getCurrentUser()
 
   return (
-    <div className="min-h-screen bg-[#f7f2e8] text-[#18372c]">
+    <div className="min-h-screen bg-[#f7f2e8] bg-linear-to-br from-[#f7f2e8] via-[#f1e6cf] to-[#dce5d7] text-[#18372c]">
       <div className="relative overflow-hidden bg-[radial-gradient(circle_at_18%_8%,rgba(127,154,133,0.35),transparent_28%),radial-gradient(circle_at_86%_12%,rgba(230,200,117,0.18),transparent_24%),linear-gradient(135deg,#102f28_0%,#1d4a3d_52%,#12352d_100%)] text-[#f7f2e8]">
         <div className="pointer-events-none absolute -right-32 -top-40 h-136 w-136 rounded-full bg-[#c99a45]/15 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-52 left-1/3 h-112 w-2xl rounded-full bg-[#7f9a85]/20 blur-3xl" />
@@ -140,7 +140,7 @@ export default async function Home() {
 
             <div className="rounded-[1.75rem] bg-[#f7f2e8] p-6 text-[#18372c] shadow-2xl sm:p-8">
               <PayButton
-                cause="Humanitarian Aid"
+                cause="A Person in Need"
                 suggestedAmount={50}
               />
             </div>

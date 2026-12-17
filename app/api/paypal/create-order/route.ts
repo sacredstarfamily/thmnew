@@ -88,6 +88,10 @@ export async function POST(req: NextRequest) {
     return response
   } catch (error) {
     console.error('Create checkout order failed:', error)
-    return NextResponse.json({ error: 'Failed to create order' }, { status: 500 })
+    const message = error instanceof Error ? error.message : 'Unknown checkout error'
+    return NextResponse.json(
+      { error: process.env.NODE_ENV === 'development' ? message : 'Failed to create order' },
+      { status: 500 },
+    )
   }
 }
