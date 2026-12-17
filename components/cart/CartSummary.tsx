@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useCartStore } from './useCartStore'
+import PayPalProvider from '@/app/context/paypal-provider'
 import { PayPalCheckout } from './PayPalCheckout'
 
 export function CartSummary() {
@@ -118,7 +119,7 @@ export function CartSummary() {
             <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-zinc-400">
               Checkout
             </h3>
-            <PayPalCheckout />
+            <PayPalProvider><PayPalCheckout /></PayPalProvider>
           </div>
         </div>
       )}

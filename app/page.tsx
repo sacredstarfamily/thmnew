@@ -1,3 +1,4 @@
+import PayPalProvider from './context/paypal-provider'
 import type { Metadata } from 'next'
 import Link from "next/link";
 import Image from "next/image";
@@ -153,10 +154,9 @@ export default async function Home() {
             </div>
 
             <div className="rounded-[1.75rem] bg-[#f7f2e8] p-6 text-[#18372c] shadow-2xl sm:p-8">
-              <PayButton
-                cause="A Person in Need"
-                suggestedAmount={50}
-              />
+              <PayPalProvider>
+                <PayButton cause="A Person in Need" suggestedAmount={50} />
+              </PayPalProvider>
             </div>
           </div>
         </section>

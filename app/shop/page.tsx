@@ -1,3 +1,4 @@
+import { displayProductImageUrl } from '@/lib/product-image-url'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
@@ -83,8 +84,30 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     /lifetime membership/i.test(product.description ?? '') && /membership/i.test(product.name)
   )
 
+  const singleProduct = products?.length === 1 ? products[0] : null
+  const image = displayProductImageUrl(singleProduct?.image_url)
+  const productData = singleProduct && {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: singleProduct.name,
+    description: singleProduct.description,
+    image: image?.startsWith('/') ? 'https://themiracle.love' + image : image,
+    offers: {
+      '@type': 'Offer',
+      url: 'https://themiracle.love/shop',
+      price: singleProduct.price,
+      priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
+    },
+  }
+
   return (
     <div className="min-h-screen bg-[#f7f2e8]">
+      {productData && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{
+          __html: JSON.stringify(productData).replace(/</g, '\\u003c'),
+        }} />
+      )}
       <header className="mx-auto max-w-6xl px-4 py-6">
         <BrandMark compact href="/" />
       </header>

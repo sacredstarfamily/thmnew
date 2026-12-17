@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import {GoogleAnalytics} from '@next/third-parties/google';
 
 import "./globals.css";
-import PayPalProvider from "./context/paypal-provider";
+
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://themiracle.love"),
@@ -24,9 +24,7 @@ export default function RootLayout({
         suppressHydrationWarning={true}
       >
         <GoogleAnalytics gaId="GT-NBXFK8QV" />
-        <PayPalProvider>
-          {children}
-        </PayPalProvider>
+        {children}
       </body>
     </html>
   );
