@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import { checkoutCookieName, getOwnedCheckout, isPayPalOrderId } from '@/lib/paypal-checkout'
 import { prisma } from '@/lib/prisma'
+import { BrandMark } from '@/components/BrandMark'
 import { ShopProducts } from '@/components/ShopProducts'
 import { CartSummary } from '@/components/cart/CartSummary'
 
@@ -11,7 +12,6 @@ type ShopCatalogProduct = {
   type?: string
   category?: 'DIGITAL_GOODS' | 'PHYSICAL_GOODS'
   image_url?: string
-  create_time?: string | number | Date
   price?: number
 }
 
@@ -35,7 +35,6 @@ async function getCatalog(): Promise<ShopCatalogProduct[] | null> {
       type: 'Item',
       category: 'DIGITAL_GOODS',
       image_url: product.imageUrl ?? undefined,
-      create_time: product.createdAt,
       price: product.price.toNumber(),
     }))
   } catch (error) {
@@ -67,33 +66,12 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   const showSuccess = !!order?.capturedAt
   const products = await getCatalog()
 
-  if (!products) {
-    return (
-      <div className="min-h-screen bg-[#f7f2e8]">
-        <div className="max-w-6xl mx-auto px-4 py-12">
-          <div className="mb-10 text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#a18857]">Natural Path collection</p>
-            <h1 className="mt-3 font-serif text-5xl text-[#18372c]">The Shop</h1>
-            <p className="mt-3 text-lg text-[#5d7168]">
-              Everyday essentials, chosen with intention.
-            </p>
-          </div>
-
-          {showSuccess && <SuccessMessage />}
-
-          <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
-            Unable to load products right now. Please try again later.
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  const availableItems = products
-
   return (
     <div className="min-h-screen bg-[#f7f2e8]">
-      <div className="max-w-6xl mx-auto px-4 py-12">
+      <header className="mx-auto max-w-6xl px-4 py-6">
+        <BrandMark compact href="/" />
+      </header>
+      <main className="mx-auto max-w-6xl px-4 pb-12">
         <div className="mb-10 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#a18857]">Natural Path collection</p>
           <h1 className="mt-3 font-serif text-5xl text-[#18372c]">The Shop</h1>
@@ -104,23 +82,29 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
 
         {showSuccess && <SuccessMessage />}
 
-        {availableItems.length === 0 && (
+        {!products && (
+          <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
+            Unable to load products right now. Please try again later.
+          </div>
+        )}
+
+        {products?.length === 0 && (
           <div className="rounded-lg border border-gray-200 bg-white p-6 text-gray-600 shadow-sm">
             No products are available at the moment.
           </div>
         )}
 
-        {availableItems.length > 0 && (
+        {products && products.length > 0 && (
           <div className="grid gap-6 lg:grid-cols-4">
             <div className="lg:col-span-3">
-              <ShopProducts products={availableItems} />
+              <ShopProducts products={products} />
             </div>
             <div className="lg:col-span-1">
               <CartSummary />
             </div>
           </div>
         )}
-      </div>
+      </main>
     </div>
   )
 }

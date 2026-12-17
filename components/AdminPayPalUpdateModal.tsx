@@ -15,11 +15,12 @@ type Props = {
   open: boolean;
   product: EditableProduct | null;
   onClose: () => void;
-  onSave: (update: { id: string; name: string; price: number; quantity?: number; imageUrl?: string }) => Promise<boolean> | boolean;
+  onSave: (update: { id: string; name: string; description: string; price: number; quantity?: number; imageUrl?: string }) => Promise<boolean> | boolean;
 };
 
 export function AdminPayPalUpdateModal({ open, product, onClose, onSave }: Props) {
   const nameRef = useRef<HTMLInputElement>(null);
+  const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const priceRef = useRef<HTMLInputElement>(null);
   const quantityRef = useRef<HTMLInputElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -32,6 +33,7 @@ export function AdminPayPalUpdateModal({ open, product, onClose, onSave }: Props
     setIsSubmitting(true);
 
     const name = nameRef.current?.value?.trim() ?? "";
+    const description = descriptionRef.current?.value.trim() ?? "";
     const price = Number(priceRef.current?.value ?? 0);
     const quantity = Number(quantityRef.current?.value ?? 0);
 
@@ -39,7 +41,7 @@ export function AdminPayPalUpdateModal({ open, product, onClose, onSave }: Props
       const imageUrl = await uploadProductImage(e.currentTarget)
         ?? (product.imageUrl ? undefined : product.image_url);
 
-      const didSave = await onSave({ id: product.id, name, price, quantity, imageUrl });
+      const didSave = await onSave({ id: product.id, name, description, price, quantity, imageUrl });
       if (didSave) {
         onClose();
       }
@@ -52,7 +54,7 @@ export function AdminPayPalUpdateModal({ open, product, onClose, onSave }: Props
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-      <div className="w-full max-w-lg rounded-lg border border-gray-300 bg-white p-6 shadow-2xl">
+      <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-lg border border-gray-300 bg-white p-6 text-black shadow-2xl">
         <div className="flex items-center justify-between">
           <h2 className="text-xl text-black font-bold">Update product</h2>
           <button onClick={onClose} disabled={isSubmitting} aria-label="Close" className="text-2xl hover:text-gray-700">✕</button>
@@ -68,6 +70,19 @@ export function AdminPayPalUpdateModal({ open, product, onClose, onSave }: Props
             <input
               ref={nameRef}
               defaultValue={product.name ?? ""}
+              className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-base focus:border-blue-500 focus:outline-none"
+              required
+            />
+          </label>
+          <label className="block text-black text-sm font-medium">
+            Product description
+            <textarea
+              ref={descriptionRef}
+              name="description"
+              rows={3}
+              maxLength={256}
+              defaultValue={product.description ?? ""}
+              placeholder="Describe the product..."
               className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-base focus:border-blue-500 focus:outline-none"
               required
             />

@@ -131,10 +131,12 @@ export function CreateProductModal({ isOpen, onClose, onSuccess }: CreateProduct
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
-              Description
+            <label htmlFor="create-product-description" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+              Product description
             </label>
             <textarea
+              id="create-product-description"
+              name="description"
               required
               maxLength={256}
               rows={3}

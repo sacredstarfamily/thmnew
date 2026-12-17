@@ -53,6 +53,7 @@ export function AdminPayPalSection({
           const dbProd = dbProducts.find(db => db.paypalProductId === paypalProd.id);
           return {
             ...paypalProd,
+            description: dbProd?.description ?? paypalProd.description,
             price: dbProd?.price,
             quantity: dbProd?.quantity,
             imageUrl: dbProd?.imageUrl,
@@ -66,7 +67,7 @@ export function AdminPayPalSection({
     }
   }, [paypalCatalog]);
 
-  const handleSave = async (update: { id: string; name: string; price: number; quantity?: number; imageUrl?: string }) => {
+  const handleSave = async (update: { id: string; name: string; description: string; price: number; quantity?: number; imageUrl?: string }) => {
     const result = await updatePayPalProduct(update);
 
     if (!result.success) {
@@ -74,7 +75,7 @@ export function AdminPayPalSection({
     }
 
     setProducts((prev) =>
-      prev.map((p) => (p.id === update.id ? { ...p, name: update.name, price: update.price, quantity: update.quantity ?? p.quantity, imageUrl: update.imageUrl ?? p.imageUrl } : p))
+      prev.map((p) => (p.id === update.id ? { ...p, name: update.name, description: update.description, price: update.price, quantity: update.quantity ?? p.quantity, imageUrl: update.imageUrl ?? p.imageUrl } : p))
     );
 
     return true;

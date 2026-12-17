@@ -33,6 +33,7 @@ export async function deletePayPalProduct(productId: string) {
 export async function updatePayPalProduct(update: {
     id: string;
     name: string;
+    description?: string;
     price: number;
     quantity?: number;
     imageUrl?: string;
@@ -40,6 +41,8 @@ export async function updatePayPalProduct(update: {
     if (!await isCatalogAdmin()) return { success: false, error: "Forbidden", status: 403 };
     if (!update || typeof update.id !== "string" || !/^[a-zA-Z0-9-]{1,64}$/.test(update.id)
         || typeof update.name !== "string" || !update.name.trim() || update.name.length > 127
+        || (update.description !== undefined && (typeof update.description !== "string"
+            || !update.description.trim() || update.description.length > 256))
         || !Number.isFinite(update.price) || update.price < 0 || update.price > 99999999.99
         || Number(update.price.toFixed(2)) !== update.price
         || (update.quantity !== undefined && (!Number.isInteger(update.quantity)
@@ -53,9 +56,10 @@ export async function updatePayPalProduct(update: {
         console.log(`🔄 Updating PayPal product: ${update.name}`);
         const paypal = new PayPalInterface();
         
+        const description = update.description?.trim();
         await paypal.updateProduct(update.id, {
             name: update.name,
-            description: `Price: ${update.price}`
+            description,
         });
 
         // Update or create item in database with price and inventory
@@ -63,12 +67,14 @@ export async function updatePayPalProduct(update: {
             where: { paypalProductId: update.id },
             update: {
                 name: update.name,
+                description,
                 price: update.price,
                 quantity: update.quantity ?? 0,
                 imageUrl: update.imageUrl,
             },
             create: {
                 name: update.name,
+                description,
                 price: update.price,
                 quantity: update.quantity ?? 0,
                 paypalProductId: update.id,
