@@ -1,48 +1,40 @@
-import { randomUUID } from "crypto";
-import { mkdir, writeFile } from "fs/promises";
-import path from "path";
-import { NextResponse } from "next/server";
-
-const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
-
-function getFileExtension(file: File): string {
-  const extFromName = path.extname(file.name || "").toLowerCase();
-  if (extFromName) {
-    return extFromName;
-  }
-
-  const mimeSubtype = file.type.split("/")[1];
-  return mimeSubtype ? `.${mimeSubtype.toLowerCase()}` : ".png";
-}
+import { randomUUID } from 'node:crypto'
+import { mkdir, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import { cookies } from 'next/headers'
+import { NextResponse } from 'next/server'
+import { AuthService } from '@/lib/auth'
+import { detectProductImageExtension, maxProductImageSize, productImageDirectory } from '@/lib/product-image-files'
 
 export async function POST(request: Request) {
   try {
-    const formData = await request.formData();
-    const file = formData.get("image");
-
-    if (!(file instanceof File)) {
-      return NextResponse.json({ error: "Image file is required." }, { status: 400 });
+    const token = (await cookies()).get('auth-token')?.value
+    const session = token ? AuthService.verifyToken(token) : null
+    if (!session?.id || !AuthService.isAdmin(await AuthService.getUserById(session.id))) {
+      return NextResponse.json({ error: 'Admin access required.' }, { status: 403 })
     }
 
-    if (!file.type.startsWith("image/")) {
-      return NextResponse.json({ error: "Only image uploads are allowed." }, { status: 400 });
+    const formData = await request.formData()
+    const file = formData.get('image')
+    if (!(file instanceof File) || file.size === 0) {
+      return NextResponse.json({ error: 'Image file is required.' }, { status: 400 })
+    }
+    if (file.size > maxProductImageSize) {
+      return NextResponse.json({ error: 'Image must be 5 MB or smaller.' }, { status: 413 })
     }
 
-    if (file.size > MAX_FILE_SIZE_BYTES) {
-      return NextResponse.json({ error: "Image must be 5MB or smaller." }, { status: 400 });
+    const bytes = Buffer.from(await file.arrayBuffer())
+    const extension = detectProductImageExtension(bytes)
+    if (!extension) {
+      return NextResponse.json({ error: 'Choose a JPG, PNG, WebP, or GIF image.' }, { status: 415 })
     }
 
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
-    const fileName = `${randomUUID()}${getFileExtension(file)}`;
-    const uploadDir = path.join(process.cwd(), "public", "uploads");
-
-    await mkdir(uploadDir, { recursive: true });
-    await writeFile(path.join(uploadDir, fileName), buffer);
-
-    return NextResponse.json({ imageUrl: `/uploads/${fileName}` });
+    const filename = `${randomUUID()}.${extension}`
+    await mkdir(productImageDirectory, { recursive: true })
+    await writeFile(path.join(productImageDirectory, filename), bytes, { flag: 'wx' })
+    return NextResponse.json({ imageUrl: `/api/product-images/${filename}` })
   } catch (error) {
-    console.error("Failed to upload product image:", error);
-    return NextResponse.json({ error: "Failed to upload image." }, { status: 500 });
+    console.error('Failed to upload product image:', error)
+    return NextResponse.json({ error: 'Failed to upload image.' }, { status: 500 })
   }
 }

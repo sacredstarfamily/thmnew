@@ -43,7 +43,6 @@ export function AdminPayPalSection({
   const [products, setProducts] = useState<ExtendedPayPalProduct[]>((paypalCatalog?.products as ExtendedPayPalProduct[]) ?? []);
   const [editing, setEditing] = useState<ExtendedPayPalProduct | null>(null);
   const [open, setOpen] = useState(false);
-  const [updateError, setUpdateError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchDbProducts = async () => {
@@ -68,12 +67,10 @@ export function AdminPayPalSection({
   }, [paypalCatalog]);
 
   const handleSave = async (update: { id: string; name: string; price: number; quantity?: number; imageUrl?: string }) => {
-    setUpdateError(null);
     const result = await updatePayPalProduct(update);
 
     if (!result.success) {
-      setUpdateError(result.error || "Failed to update PayPal product");
-      return false;
+      throw new Error(result.error || "Failed to update PayPal product");
     }
 
     setProducts((prev) =>
@@ -192,12 +189,6 @@ export function AdminPayPalSection({
           )
         )}
       </div>
-
-      {updateError && (
-        <div className="mt-3 rounded border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
-          {updateError}
-        </div>
-      )}
 
       <CreateProductModal
         isOpen={isModalOpen}

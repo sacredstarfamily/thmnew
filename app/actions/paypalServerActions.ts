@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { AuthService } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -71,11 +72,12 @@ export async function updatePayPalProduct(update: {
                 price: update.price,
                 quantity: update.quantity ?? 0,
                 paypalProductId: update.id,
-                imageUrl: update.imageUrl ?? '/images.jpeg',
+                imageUrl: update.imageUrl ?? '/themiracle.png',
             }
         });
 
         console.log(`✅ PayPal product updated: ${update.id}, price: ${update.price}, quantity: ${update.quantity ?? 0}, database item synced`);
+        revalidatePath("/shop");
         const serializedDbItem = { ...dbItem, price: dbItem.price.toNumber() };
         return { success: true, id: update.id, name: update.name, price: update.price, dbItem: serializedDbItem };
     } catch (error) {
@@ -94,6 +96,8 @@ export async function createPayPalProduct(productData: {
     type: string;
     category: string;
     homeUrl: string;
+    price: number;
+    quantity: number;
 }) {
     if (!await isCatalogAdmin()) throw new Error("Forbidden");
     if (!productData || Object.values({
@@ -103,20 +107,40 @@ export async function createPayPalProduct(productData: {
         type: productData.type,
         category: productData.category,
         homeUrl: productData.homeUrl,
-    }).some(value => typeof value !== "string" || value.length > 2048)) {
+    }).some(value => typeof value !== "string" || value.length > 2048)
+        || !Number.isFinite(productData.price) || productData.price < 0 || productData.price > 99999999.99
+        || Number(productData.price.toFixed(2)) !== productData.price
+        || !Number.isInteger(productData.quantity) || productData.quantity < 0 || productData.quantity > 2147483647) {
         throw new Error("Invalid product details");
     }
     try {
         const paypal = new PayPalInterface();
+        const imageUrl = productData.imageUrl.trim() || '/themiracle.png';
+        const siteUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://themiracle.love';
+        const paypalImageUrl = imageUrl.startsWith('/') && !/^\/[\/\\]/.test(imageUrl)
+            ? new URL(imageUrl, siteUrl).href
+            : imageUrl;
         const result = await paypal.createItem(
             productData.name,
             productData.description,
             0, // price is not used by PayPal catalog API
-            productData.imageUrl,
+            paypalImageUrl,
             productData.type,
             productData.category,
             productData.homeUrl
         );
+        if (!result?.id) throw new Error("PayPal did not return a product ID.");
+        await prisma.product.create({
+            data: {
+                paypalProductId: result.id,
+                name: productData.name.trim(),
+                description: productData.description.trim(),
+                imageUrl,
+                price: productData.price,
+                quantity: productData.quantity,
+            },
+        });
+        revalidatePath("/shop");
         return result;
     } catch (error) {
         throw error instanceof Error ? error : new Error("Failed to create PayPal product");

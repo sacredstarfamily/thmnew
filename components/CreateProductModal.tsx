@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { ProductImageInput, uploadProductImage } from './ProductImageInput'
 import { createPayPalProduct } from '@/app/actions/paypalServerActions'
 
 interface CreateProductModalProps {
@@ -30,7 +31,9 @@ export function CreateProductModal({ isOpen, onClose, onSuccess }: CreateProduct
   const [formData, setFormData] = useState({
     name: '',
     description: '',
-    imageUrl: 'https://example.com/image.jpg',
+    imageUrl: '',
+    price: '',
+    quantity: '1',
     type: 'SERVICE',
     category: 'SOFTWARE',
     homeUrl: 'https://themiracle.love',
@@ -39,17 +42,21 @@ export function CreateProductModal({ isOpen, onClose, onSuccess }: CreateProduct
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    const form = e.currentTarget
     setError(null)
     setSuccess(false)
     setLoading(true)
 
     try {
+      const imageUrl = await uploadProductImage(form)
       await createPayPalProduct({
         name: formData.name,
         description: formData.description,
-        imageUrl: formData.imageUrl,
+        imageUrl: imageUrl ?? formData.imageUrl.trim(),
+        price: Number(formData.price),
+        quantity: Number(formData.quantity),
         type: formData.type,
         category: formData.category,
         homeUrl: formData.homeUrl,
@@ -59,7 +66,9 @@ export function CreateProductModal({ isOpen, onClose, onSuccess }: CreateProduct
       setFormData({
         name: '',
         description: '',
-        imageUrl: 'https://example.com/image.jpg',
+        imageUrl: '',
+        price: '',
+        quantity: '1',
         type: 'SERVICE',
         category: 'SOFTWARE',
         homeUrl: 'https://themiracle.love',
@@ -85,6 +94,7 @@ export function CreateProductModal({ isOpen, onClose, onSuccess }: CreateProduct
           <h2 className="text-xl font-semibold">Create PayPal Product</h2>
           <button
             onClick={onClose}
+            disabled={loading || success}
             className="text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
           >
             ✕
@@ -136,13 +146,29 @@ export function CreateProductModal({ isOpen, onClose, onSuccess }: CreateProduct
             <p className="text-xs text-zinc-500 mt-1">{formData.description.length}/256 characters</p>
           </div>
 
+          <div className="grid grid-cols-2 gap-3">
+            <label className="text-sm font-medium">
+              Price (USD)
+              <input type="number" min="0" max="99999999.99" step="0.01" required
+                value={formData.price} onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                className="mt-1 w-full rounded-md border px-3 py-2" />
+            </label>
+            <label className="text-sm font-medium">
+              Inventory quantity
+              <input type="number" min="0" max="2147483647" step="1" required
+                value={formData.quantity} onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
+                className="mt-1 w-full rounded-md border px-3 py-2" />
+            </label>
+          </div>
+
+          <ProductImageInput disabled={loading || success} />
           <div>
-            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
-              Image URL
+            <label htmlFor="create-product-image-url" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+              Or use an image URL
             </label>
             <input
+              id="create-product-image-url"
               type="url"
-              required
               value={formData.imageUrl}
               onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
               className="w-full px-3 py-2 border border-zinc-300 dark:border-zinc-700 rounded-md dark:bg-zinc-800 dark:text-white text-sm"
@@ -204,13 +230,14 @@ export function CreateProductModal({ isOpen, onClose, onSuccess }: CreateProduct
             <button
               type="button"
               onClick={onClose}
+            disabled={loading || success}
               className="flex-1 px-4 py-2 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 rounded-md hover:bg-zinc-50 dark:hover:bg-zinc-800"
             >
               Cancel
             </button>
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || success}
               className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? 'Creating...' : 'Create Product'}

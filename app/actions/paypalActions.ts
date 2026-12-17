@@ -389,7 +389,7 @@ export class PayPalInterface {
                 home_url: data.home_url
             });
 
-            const response = await this.request(url, {
+            const response = await this.request<{ id: string }>(url, {
                 method: 'POST',
                 headers,
                 body: JSON.stringify(data),

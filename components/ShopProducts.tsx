@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import { displayProductImageUrl } from '@/lib/product-image-url'
 import { useCartStore, PayPalProduct } from './cart/useCartStore'
 
 type ShopProduct = PayPalProduct & {
@@ -35,7 +36,8 @@ export function ShopProducts({ products }: ShopProductsProps) {
         >
           <div className="mb-4 overflow-hidden rounded-lg border border-gray-100 bg-gray-50 dark:border-zinc-800 dark:bg-zinc-950">
             <Image
-              src={product.image_url || fallbackImageSrc}
+              src={displayProductImageUrl(product.image_url) ?? fallbackImageSrc}
+              unoptimized={Boolean(product.image_url)}
               alt={product.name || 'Product image'}
               width={640}
               height={360}
