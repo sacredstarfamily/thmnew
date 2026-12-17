@@ -5,6 +5,8 @@ import "./globals.css";
 import PayPalProvider from "./context/paypal-provider";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://themiracle.love"),
+  robots: { index: false, follow: true },
   title: "themiracle.love | Natural Path Holistic Health",
   description: "Thoughtful, natural wellness products for a more balanced life.",
 };

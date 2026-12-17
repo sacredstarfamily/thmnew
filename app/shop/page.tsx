@@ -1,9 +1,22 @@
+import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import { checkoutCookieName, getOwnedCheckout, isPayPalOrderId } from '@/lib/paypal-checkout'
 import { prisma } from '@/lib/prisma'
 import { BrandMark } from '@/components/BrandMark'
 import { ShopProducts } from '@/components/ShopProducts'
 import { CartSummary } from '@/components/cart/CartSummary'
+
+
+const title = 'Natural Path Wellness Shop & Membership | themiracle.love'
+const description = 'Browse the Natural Path wellness collection, explore themiracle.love membership and see current prices and availability.'
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: '/shop' },
+  robots: { index: true, follow: true },
+  openGraph: { title, description, url: '/shop', siteName: 'themiracle.love', type: 'website' },
+}
 
 type ShopCatalogProduct = {
   id: string

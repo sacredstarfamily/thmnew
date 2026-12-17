@@ -1,9 +1,23 @@
+import type { Metadata } from 'next'
 import Link from "next/link";
 import Image from "next/image";
 import { cookies } from 'next/headers'
 import { AuthService } from '@/lib/auth'
 import { BrandMark } from "@/components/BrandMark";
 import PayButton from "@/components/PayButton";
+
+const title = 'Natural Path Holistic Wellness | themiracle.love'
+const description = 'Explore Natural Path with Mira Vale. Discover botanical traditions, mindful daily rituals and practical self-care, or browse the wellness shop.'
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: '/' },
+  robots: { index: true, follow: true },
+  openGraph: { title, description, url: '/', siteName: 'themiracle.love', type: 'website' },
+  verification: { google: 'praEIlkEiUl7Bv9WUZ35DIHa6lk7r5mAXqeNoN1fDow' },
+}
+
 async function getCurrentUser() {
   const cookieStore = await cookies()
   const token = cookieStore.get('auth-token')?.value
