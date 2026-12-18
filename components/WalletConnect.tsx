@@ -46,20 +46,20 @@ export function WalletConnect({ onWalletUpdate }: { onWalletUpdate?: () => void 
     <div className="w-full">
       {isConnected ? (
         <div className="space-y-4">
-          <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-            <p className="text-sm font-medium text-green-800">Wallet Connected</p>
-            <p className="text-xs text-green-600 mt-1">
+          <div className="p-4 bg-[#e9eee5] border border-[#7f9a85]/40 rounded-xl">
+            <p className="text-sm font-medium text-[#18372c]">Wallet Connected</p>
+            <p className="text-xs text-[#50665e] mt-1">
               {address?.slice(0, 6)}...{address?.slice(-4)}
             </p>
             {chainId && (
-              <p className="text-xs text-green-600 mt-1">
+              <p className="text-xs text-[#50665e] mt-1">
                 Chain ID: {chainId}
               </p>
             )}
           </div>
           <button
             onClick={() => open()}
-            className="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+            className="w-full px-4 py-2 bg-[#18372c] text-[#fffaf0] rounded-full hover:bg-[#2c5746] transition-colors"
           >
             Manage Wallet
           </button>
@@ -67,7 +67,7 @@ export function WalletConnect({ onWalletUpdate }: { onWalletUpdate?: () => void 
       ) : (
         <button
           onClick={() => open()}
-          className="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+          className="w-full px-4 py-2 bg-[#18372c] text-[#fffaf0] rounded-full hover:bg-[#2c5746] transition-colors"
         >
           Connect Wallet
         </button>
@@ -75,3 +75,4 @@ export function WalletConnect({ onWalletUpdate }: { onWalletUpdate?: () => void 
     </div>
   )
 }
+
