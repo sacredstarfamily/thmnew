@@ -7,120 +7,47 @@ import { BrandMark } from '@/components/BrandMark'
 import { WalletProvider } from '@/context/WalletProvider'
 import { WalletButton } from '@/components/WalletButton'
 
-async function checkAuth() {
-  const cookieStore = await cookies()
-  const token = cookieStore.get('auth-token')?.value
+export default async function ProtectedLayout({ children }: { children: React.ReactNode }) {
+  const token = (await cookies()).get('auth-token')?.value
+  const payload = token ? AuthService.verifyToken(token) : null
+  const user = payload ? await AuthService.getUserById(payload.id) : null
+  if (!user) redirect('/login?redirect=/dashboard')
 
-  if (!token) return null
-
-  try {
-    const payload = AuthService.verifyToken(token)
-    if (!payload) return null
-
-    const user = await AuthService.getUserById(payload.id)
-    return user
-  } catch {
-    return null
-  }
-}
-
-export default async function ProtectedLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
-  const user = await checkAuth()
-
-  if (!user) {
-    redirect('/login?redirect=/dashboard')
-  }
+  const isAdmin = AuthService.isAdmin(user)
+  const links = [
+    { href: '/discover', label: 'Discover' },
+    { href: '/shop', label: 'Shop' },
+    { href: '/dashboard', label: 'Dashboard' },
+    { href: '/profile', label: 'Profile' },
+    { href: '/settings', label: 'Settings' },
+    ...(isAdmin ? [{ href: '/admin', label: 'Admin' }] : []),
+  ]
 
   return (
     <WalletProvider>
-      <div className="min-h-screen bg-gray-50">
-        {/* Navigation Header */}
-        <header className="bg-white shadow-sm border-b border-gray-200">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center h-16">
-              {/* Logo/Brand */}
-              <div className="flex items-center">
-                <BrandMark compact href="/dashboard" />
-              </div>
-
-              {/* Navigation Links */}
-              <nav className="hidden md:flex space-x-4">
-                <Link
-                  href="/dashboard"
-                  className="text-gray-500 hover:text-gray-900 px-3 py-2 text-sm font-medium transition-colors"
-                >
-                  Dashboard
-                </Link>
-                <Link
-                  href="/profile"
-                  className="text-gray-500 hover:text-gray-900 px-3 py-2 text-sm font-medium transition-colors"
-                >
-                  Profile
-                </Link>
-                <Link
-                  href="/settings"
-                  className="text-gray-500 hover:text-gray-900 px-3 py-2 text-sm font-medium transition-colors"
-                >
-                  Settings
-                </Link>
-                {AuthService.isAdmin(user) && (
-                  <Link
-                    href="/admin"
-                    className="text-purple-600 hover:text-purple-900 px-3 py-2 text-sm font-medium transition-colors"
-                  >
-                    Admin
-                  </Link>
-                )}
-              </nav>
-
-              {/* User Menu */}
-              <div className="flex items-center space-x-4">
-                {/* Wallet Connection */}
-                <div className="hidden md:block">
-                  <WalletButton />
-                </div>
-
-                <div className="hidden md:flex items-center space-x-3">
-                  <div className="shrink-0">
-                    <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
-                      <span className="text-sm font-medium text-white">
-                        {(user.name || user.email).charAt(0).toUpperCase()}
-                      </span>
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-sm font-medium text-gray-900">
-                      {user.name || user.email.split('@')[0]}
-                    </div>
-                    <div className="text-xs text-gray-500">
-                      {user.email}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Logout Button */}
-                <form action="/api/auth/logout" method="POST" className="hidden md:inline">
-                  <button
-                    className="text-sm text-gray-500 hover:text-gray-700 font-medium transition-colors"
-                  >
-                    Logout
-                  </button>
-                </form>
-
-                {/* Mobile Navigation Toggle */}
-                <MobileNav isAdmin={AuthService.isAdmin(user)} />
-              </div>
+      <div className="min-h-screen bg-[#f7f2e8] bg-linear-to-br from-[#f7f2e8] via-[#f1e6cf] to-[#dce5d7] text-[#18372c]">
+        <header className="relative z-20 border-b border-[#e6c875]/20 bg-[#102f28] text-[#f7f2e8]">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-8 lg:px-10">
+            <BrandMark compact inverted />
+            <nav aria-label="Account navigation" className="hidden flex-wrap items-center justify-end gap-x-2 gap-y-1 text-sm font-medium lg:flex xl:gap-x-4">
+              {links.map(link => <Link key={link.href} href={link.href} prefetch={false} className="px-1 py-2 transition hover:text-[#e6c875] focus-visible:outline focus-visible:outline-offset-4">{link.label}</Link>)}
+            </nav>
+            <div className="hidden shrink-0 items-center gap-3 lg:flex">
+              <WalletButton />
+              <form action="/api/auth/logout" method="POST">
+                <button className="rounded-full border border-[#f7f2e8]/35 px-4 py-2 text-sm font-medium transition hover:border-[#e6c875] hover:text-[#e6c875]">Logout</button>
+              </form>
             </div>
-
+            <MobileNav isAdmin={isAdmin} />
           </div>
         </header>
-
-        {/* Main Content */}
         <main>{children}</main>
+        <footer className="border-t border-[#18372c]/15 bg-[#f7f2e8] px-5 py-7 sm:px-8 lg:px-10">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 text-sm text-[#50665e]">
+            <BrandMark compact />
+            <Link href="/" className="font-medium underline underline-offset-4">Return to home</Link>
+          </div>
+        </footer>
       </div>
     </WalletProvider>
   )

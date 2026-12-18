@@ -214,7 +214,7 @@ export default function DiscoverExplorer() {
             </> : <p className="mt-3 text-sm leading-6 text-[#dce5df]">Your zodiac element will appear here if you choose a sun sign. You can also explore without it.</p>}
             <p className="mt-4 text-xs leading-5 text-[#dce5df]">The four Western elements are distinct from the Chinese five phases (wood, fire, earth, metal and water). There is no established medical connection between zodiac signs and herb suitability.</p>
           </section>
-          <section ref={savePanel} className={panel + ' scroll-mt-6'}>
+          <section id="saved-profile" ref={savePanel} className={panel + ' scroll-mt-6'}>
             <h3 className="font-serif text-2xl">Your Discover profile</h3>
             <p className="mt-2 text-sm leading-6 text-[#50665e]">Save your sign, selected constitution and concern categories to your existing Themiracle account. No birth date, safety-screen answers or medication details are stored.</p>
             {account === 'loading' && <p className="mt-4 text-sm text-[#50665e]">Checking whether you are signed in…</p>}
@@ -245,6 +245,7 @@ export default function DiscoverExplorer() {
               </div>
             )}
             <p role="status" aria-live="polite" className="mt-4 text-sm font-medium">{status}</p>
+            {account === 'member' && <Link href="/profile" prefetch={false} className="mt-3 inline-block text-sm font-semibold underline underline-offset-4">View my account profile</Link>}
           </section>
           <section className={panel}>
             <h3 className="font-serif text-xl">How this guide works</h3>
@@ -290,3 +291,4 @@ export default function DiscoverExplorer() {
     </>
   )
 }
+

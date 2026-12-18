@@ -38,10 +38,10 @@ export function WalletButton() {
     <button
       onClick={() => open()}
       className={`
-        px-3 py-1.5 rounded-md text-sm font-medium transition-colors
+        px-4 py-2 rounded-full text-sm font-semibold transition-colors
         ${isConnected
-          ? 'bg-green-100 text-green-800 hover:bg-green-200 border border-green-300'
-          : 'bg-blue-600 text-white hover:bg-blue-700'
+          ? 'bg-[#e9eee5] text-[#18372c] hover:bg-[#f7f2e8] border border-[#7f9a85]'
+          : 'bg-[#e6c875] text-[#18372c] hover:bg-[#fff1a8]'
         }
       `}
     >
@@ -56,3 +56,4 @@ export function WalletButton() {
     </button>
   )
 }
+
