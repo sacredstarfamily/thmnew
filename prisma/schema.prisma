@@ -23,6 +23,7 @@ model User {
 
   sessions Session[]
   wallets  Wallet[]
+  discoverProfile DiscoverProfile?
 
   @@map("users")
 }
@@ -74,4 +75,15 @@ model PayPalCheckoutOrder {
   capturedAt     DateTime?
 
   @@map("paypal_checkout_orders")
+}
+
+model DiscoverProfile {
+  userId       String   @id
+  sunSign      String
+  constitution String
+  concerns     String[] @default([])
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("discover_profiles")
 }
