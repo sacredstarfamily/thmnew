@@ -40,9 +40,10 @@ export default async function Home() {
         <div className="pointer-events-none absolute -right-32 -top-40 h-136 w-136 rounded-full bg-[#c99a45]/15 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-52 left-1/3 h-112 w-2xl rounded-full bg-[#7f9a85]/20 blur-3xl" />
 
-      <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-6 py-7 lg:px-10">
+      <header className="relative z-10 mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-7 lg:px-10">
         <BrandMark compact inverted />
-        <nav className="flex items-center gap-3 text-sm text-[#f7f2e8]">
+        <nav className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 text-sm text-[#f7f2e8]">
+          <Link href="/discover" className="px-2 py-2 font-medium transition hover:text-[#e6c875] sm:px-4">Discover</Link>
           <Link href="/shop" className="hidden px-4 py-2 font-medium transition hover:text-[#e6c875] sm:inline-flex">Shop</Link>
           {user ? (
             <Link href="/dashboard" className="rounded-full border border-[#f7f2e8]/30 px-5 py-2.5 font-medium transition hover:border-[#e6c875] hover:bg-[#e6c875] hover:text-[#163b31]">
@@ -72,6 +73,7 @@ export default async function Home() {
               <Link href="/shop" className="rounded-full bg-[#f7f2e8] px-7 py-3.5 text-sm font-semibold text-[#163b31] transition hover:bg-[#e6c875]">
                 Explore the collection
               </Link>
+              <Link href="/discover" className="rounded-full border border-[#f7f2e8]/40 px-7 py-3.5 text-sm font-semibold text-[#f7f2e8] transition hover:border-[#e6c875] hover:text-[#e6c875]">Discover your nature</Link>
               {user && <span className="flex items-center px-2 text-sm text-[#dce5df]">Welcome back, {user.name || user.email.split('@')[0]}</span>}
             </div>
           </div>
