@@ -108,8 +108,9 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           __html: JSON.stringify(productData).replace(/</g, '\\u003c'),
         }} />
       )}
-      <header className="mx-auto max-w-6xl px-4 py-6">
+      <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6">
         <BrandMark compact href="/" />
+        <Link href="/discover" className="rounded-full border border-[#18372c]/25 px-5 py-2.5 text-sm font-semibold text-[#18372c] hover:bg-[#e9eee5]">Discover</Link>
       </header>
       <main className="mx-auto max-w-6xl px-4 pb-12">
         <div className="mb-10 text-center">
