@@ -109,3 +109,13 @@ npm run dev
 - Start production: `npm start`
 - Ensure environment vars are set in hosting provider (Vercel, etc.).
 
+
+### Verified product reviews
+
+Before deploying the application code, back up the database and run `npm run migrate:deploy` (never the destructive `push-db` or reset scripts). Then generate Prisma Client and build.
+
+- New checkout orders record the signed-in verified user and the server-validated product IDs; review eligibility requires a successfully captured order containing the reviewed product.
+- Guest checkout remains available. Old orders and guest orders are not retroactively linked to accounts, because their account and item associations cannot be safely inferred.
+- Customers can submit one review for each eligible product. Reviews are pending until published in the admin dashboard. Moderate consistently regardless of rating.
+- Only published reviews appear publicly and feed the aggregate and review structured data on the single-product shop page; no rating markup is emitted until there is a real published review.
+- Run review unit tests with `node --experimental-strip-types --test tests/reviews.test.mjs`.

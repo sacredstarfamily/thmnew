@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client'
 import { NextRequest, NextResponse } from 'next/server'
 import { PayPalInterface, type PayPalOrderRequest } from '@/app/actions/paypalActions'
 import { prisma } from '@/lib/prisma'
+import { getReviewUser } from '@/lib/reviews'
 import { checkoutCookieName, checkoutLifetimeSeconds, hashCheckoutToken, isPayPalOrderId } from '@/lib/paypal-checkout'
 
 export async function POST(req: NextRequest) {
@@ -27,6 +28,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    const user = await getReviewUser(req.cookies.get('auth-token')?.value)
     const products = await prisma.product.findMany({
       where: { id: { in: [...quantities.keys()] } },
       select: { id: true, name: true, price: true, quantity: true },
@@ -74,7 +76,17 @@ export async function POST(req: NextRequest) {
 
     const token = randomBytes(32).toString('hex')
     await prisma.payPalCheckoutOrder.create({
-      data: { id: order.id, ownerTokenHash: hashCheckoutToken(token), total, currency },
+      data: {
+        id: order.id,
+        ownerTokenHash: hashCheckoutToken(token),
+        total,
+        currency,
+        userId: user?.isVerified ? user.id : null,
+        items: { create: products.map(product => ({
+          productId: product.id,
+          quantity: quantities.get(product.id)!,
+        })) },
+      },
     })
 
     const response = NextResponse.json({ id: order.id })

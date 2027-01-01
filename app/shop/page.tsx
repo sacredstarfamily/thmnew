@@ -7,6 +7,9 @@ import { prisma } from '@/lib/prisma'
 import { BrandMark } from '@/components/BrandMark'
 import { ShopProducts } from '@/components/ShopProducts'
 import { CartSummary } from '@/components/cart/CartSummary'
+import { ProductReviews, type ReviewEligibility } from '@/components/ProductReviews'
+import { getReviewUser } from '@/lib/reviews'
+import { reviewStructuredData } from '@/lib/review-data'
 
 
 const title = 'Natural Path Wellness Shop & Membership | themiracle.love'
@@ -84,6 +87,31 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     /lifetime membership/i.test(product.description ?? '') && /membership/i.test(product.name)
   )
 
+  const user = await getReviewUser((await cookies()).get('auth-token')?.value)
+  const productIds = products?.map(product => product.id) ?? []
+  const [published, purchased, submitted] = productIds.length ? await Promise.all([
+    prisma.productReview.findMany({
+      where: { productId: { in: productIds }, status: 'PUBLISHED' },
+      select: { productId: true, authorName: true, rating: true, body: true, createdAt: true },
+      orderBy: { createdAt: 'desc' },
+    }),
+    user?.isVerified ? prisma.payPalCheckoutItem.findMany({
+      where: { productId: { in: productIds }, order: { userId: user.id, capturedAt: { not: null } } },
+      select: { productId: true }, distinct: ['productId'],
+    }) : [],
+    user?.isVerified ? prisma.productReview.findMany({
+      where: { userId: user.id, productId: { in: productIds } },
+      select: { productId: true },
+    }) : [],
+  ]) : [[], [], []]
+  const reviewsFor = (id: string) => published.filter(review => review.productId === id)
+  const eligibilityFor = (id: string): ReviewEligibility => {
+    if (!user) return 'guest'
+    if (!user.isVerified) return 'unverified'
+    if (submitted.some(review => review.productId === id)) return 'submitted'
+    return purchased.some(item => item.productId === id) ? 'eligible' : 'not-purchased'
+  }
+
   const singleProduct = products?.length === 1 ? products[0] : null
   const image = displayProductImageUrl(singleProduct?.image_url)
   const productData = singleProduct && {
@@ -92,6 +120,8 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     name: singleProduct.name,
     description: singleProduct.description,
     image: image?.startsWith('/') ? 'https://themiracle.love' + image : image,
+    ...(membership?.id === singleProduct.id ? { brand: { '@type': 'Brand', name: 'Natural Path' } } : {}),
+    ...reviewStructuredData(reviewsFor(singleProduct.id)),
     offers: {
       '@type': 'Offer',
       url: 'https://themiracle.love/shop',
@@ -139,6 +169,10 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           <div className="grid gap-6 lg:grid-cols-4">
             <div className="lg:col-span-3">
               <ShopProducts products={products} />
+              {products.map(product => (
+                <ProductReviews key={product.id} product={product} reviews={reviewsFor(product.id)}
+                  eligibility={eligibilityFor(product.id)} name={user?.name ?? ''} />
+              ))}
             </div>
             <div className="lg:col-span-1">
               <CartSummary />
